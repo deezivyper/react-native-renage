@@ -1,10 +1,13 @@
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
-    TypeOrmModuleAsyncOptions,
-    TypeOrmModuleOptions,
+  TypeOrmModuleAsyncOptions,
+  TypeOrmModuleOptions,
 } from '@nestjs/typeorm';
 import dotenv from 'dotenv';
 import { DataSource, DataSourceOptions } from 'typeorm';
+import { EmailVerificationChallenge } from '../auth/entities/email-verification-challenge.entity';
+import { RefreshToken } from '../auth/entities/refresh-token.entity';
+import { User } from '../users/entities/user.entity';
 
 
 // dotenv.config({ path: `${process.cwd()}/.env.development` });
@@ -38,7 +41,7 @@ export const dataSourceOptions: DataSourceOptions = {
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   entities: [
-
+    User,EmailVerificationChallenge,RefreshToken
   ],
   synchronize: false,
   migrations: ['dist/db/migrations/*.js'],
