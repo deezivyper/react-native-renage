@@ -1,8 +1,7 @@
-import { IsNotEmpty, IsString, Matches } from "class-validator";
+import { IsEmail, Matches } from "class-validator";
 
 export class VerifyRegDTO{
-    @IsString()
-    @IsNotEmpty()
+    @IsEmail()
     email: string;
 
     @Matches(/^\d{6}$/)

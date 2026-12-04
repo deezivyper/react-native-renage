@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { DataSource, IsNull, Repository } from 'typeorm';
+import { MailProducer } from '../mail/mail.producer';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
@@ -26,6 +27,7 @@ export class AuthService {
         @InjectRepository(RefreshToken)
         private refreshTokenRepo: Repository<RefreshToken>,
         private dataSource: DataSource,
+        private mailProducer:MailProducer
     ){}
 
     private generateRefreshToken():string{
@@ -218,15 +220,18 @@ export class AuthService {
 
             return {
                 email: purpose === VerificationPurpose.EMAIL_CHANGE ?
-                normalizedTarget : user.email,
+                normalizedTarget! : user.email,
                 code,
                 challengeId,
                 name: user.name
             }
         })
 
+        await this.mailProducer.sendVerificationCode(result.email,result.name,result.code,
+            purpose
+        )
+
         return {
-            code:result.code,
             email:result.email
         }
 
