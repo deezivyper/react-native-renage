@@ -8,6 +8,8 @@ import { DataSource, Repository } from 'typeorm';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
+import { ResendVerifyDTO } from './dto/resend-verify.dto';
+import { VerifyRegDTO } from './dto/verifyReg.dto';
 import { EmailVerificationChallenge, VerificationPurpose } from './entities/email-verification-challenge.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { generateVerificationCode, hashVerificationCode, matchesVerificationCode } from './utils/verification-code';
@@ -329,4 +331,35 @@ export class AuthService {
             throw err
         }
     }
+
+    async resendVerify(dto:ResendVerifyDTO){
+        const email = dto.email.trim().toLowerCase()
+        const user = await this.userService.findOneByEmail(email)
+
+        if(!user) throw new BadRequestException('Invalid or expired verification code')
+        
+            try {
+                return this.issueChallenge(user.id, VerificationPurpose.REGISTRATION)
+            } catch (err) {
+                throw err
+            }
+    }
+
+    async verifyReg(dto:VerifyRegDTO){
+        const email = dto.email.trim().toLowerCase()
+        const user = await this.userService.findOneByEmail(email)
+        if(!user) throw new BadRequestException('Invalid or expired verification code')
+
+        try {
+            await this.verifyChallenge(user.id,VerificationPurpose.REGISTRATION,dto.code)
+            return {
+                msg: "Email verified successfully"
+            }
+        } catch (err) {
+            throw err
+        }
+    }
+
+    
+
 }

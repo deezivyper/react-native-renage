@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { EmailThrottlerGuard } from './email-throttler.guard';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { JwtStrategy } from './jwt.strategy';
 import { LocalStrategy } from './local.strategy';
@@ -21,10 +23,13 @@ import { LocalStrategy } from './local.strategy';
                 secret: configService.getOrThrow<string>('JWT_SECRET'),
                 signOptions: {expiresIn: '15m'}
             })
-        })
+        }),
+        ThrottlerModule.forRoot([
+            {name:"default", ttl: 60_000, limit:10}
+        ])
     ],
     controllers:[AuthController],
-    providers: [AuthService, LocalStrategy, JwtStrategy]
+    providers: [AuthService, LocalStrategy, JwtStrategy, EmailThrottlerGuard]
 })
 export class AuthModule {
 }

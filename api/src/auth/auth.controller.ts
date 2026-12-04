@@ -1,6 +1,9 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { AuthService } from './auth.service';
+import { ResendVerifyDTO } from './dto/resend-verify.dto';
+import { VerifyRegDTO } from './dto/verifyReg.dto';
 import { LocalAuthGuard } from './local-auth.guard';
 
 @Controller('auth')
@@ -19,4 +22,20 @@ export class AuthController {
     async register(@Body() dto:CreateUserDto){
         return this.authService.register(dto)
     }
+
+    @Post('resend-verification')
+    @HttpCode(202)
+    @Throttle({default: {limit: 5, ttl:60_000}})
+    async resendVerify(@Body() dto:ResendVerifyDTO){
+        return this.authService.resendVerify(dto)
+    }
+
+
+    @Post('verify-email')
+    @HttpCode(200)
+    @Throttle({default: {limit:5,ttl:60_000}})
+    async verifyReg(@Body() dto:VerifyRegDTO){
+        return this.authService.verifyReg(dto)
+    }
+
 }
