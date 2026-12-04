@@ -6,6 +6,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { typeOrmAsyncConfig } from './db/data-source';
 import { validate } from './env.validation';
+import { UsersModule } from './users/users.module';
+
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -26,7 +28,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       ignoreEnvFile: process.env.NODE_ENV === 'production',
       validate
     }),
-    TypeOrmModule.forRootAsync(typeOrmAsyncConfig)
+    TypeOrmModule.forRootAsync(typeOrmAsyncConfig),
+    UsersModule
   ],
   controllers: [AppController],
   providers: [AppService],
