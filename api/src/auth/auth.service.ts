@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -360,6 +360,29 @@ export class AuthService {
         }
     }
 
-    
+
+    async requestEmailChange(userId:string, email:string){
+        const normalizedEmail = email.trim().toLowerCase();
+        const user = await this.userService.findOneByEmail(email)
+        if(user && user.id !== userId){
+            throw new ConflictException('Email is already in use')
+        }
+
+        return this.issueChallenge(
+            userId,
+            VerificationPurpose.EMAIL_CHANGE,
+            normalizedEmail
+        )
+    }
+
+    async verifyEmailChange(userId:string, code:string){
+        await this.verifyChallenge(userId, VerificationPurpose.EMAIL_CHANGE, code)
+        return this.getProfile(userId)
+    }
+
+    getProfile(userId: string) {
+        return this.userService.findProfile(userId);
+    }
+
 
 }
