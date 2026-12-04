@@ -1,0 +1,26 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { PassportStrategy } from "@nestjs/passport";
+import { ExtractJwt, Strategy } from "passport-jwt";
+import { UsersService } from "../users/users.service";
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy){
+    constructor(
+        private configService: ConfigService,
+        private userService: UsersService
+    ){
+        super({
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            ignoreExpiration: false,
+            secretOrKey: configService.getOrThrow<string>('JWT_sECRET')
+        })
+    }
+
+    async validate(payload:any){
+        const user = await this.userService.findOne(payload.sub)
+        if(!user) throw new NotFoundException('User no longer exists')
+        return user
+    }
+
+}

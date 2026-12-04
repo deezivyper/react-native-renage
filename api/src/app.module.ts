@@ -7,6 +7,9 @@ import { AppService } from './app.service';
 import { typeOrmAsyncConfig } from './db/data-source';
 import { validate } from './env.validation';
 import { UsersModule } from './users/users.module';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { AuthModule } from './auth/auth.module';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -29,9 +32,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       validate
     }),
     TypeOrmModule.forRootAsync(typeOrmAsyncConfig),
-    UsersModule
+    UsersModule,
+    AuthModule
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, AuthController],
+  providers: [AppService, AuthService],
 })
 export class AppModule {}

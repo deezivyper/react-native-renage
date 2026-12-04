@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { RefreshToken } from "../../auth/entities/refresh-token.entity";
 
 @Entity('users')
 export class User {
@@ -19,6 +20,9 @@ export class User {
 
     @Column({type:"varchar", unique: true, nullable:true})
     pendingEmail: string | null;
+
+    @OneToMany(() => RefreshToken, token => token.user)
+    refreshTokens: RefreshToken[];
 
     @CreateDateColumn()
     createdAt: Date;
