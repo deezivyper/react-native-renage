@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { EmailVerificationChallenge } from "../../auth/entities/email-verification-challenge.entity";
 import { RefreshToken } from "../../auth/entities/refresh-token.entity";
 
 @Entity('users')
@@ -23,6 +24,9 @@ export class User {
 
     @OneToMany(() => RefreshToken, token => token.user)
     refreshTokens: RefreshToken[];
+
+    @OneToMany(() => EmailVerificationChallenge, challenge => challenge.user)
+    verificationChallenges: EmailVerificationChallenge[]
 
     @CreateDateColumn()
     createdAt: Date;
