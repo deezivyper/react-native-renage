@@ -4,11 +4,13 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'crypto';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, IsNull, Repository } from 'typeorm';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
+import { ForgotPasswordDTO } from './dto/forgot-password.dto';
 import { ResendVerifyDTO } from './dto/resend-verify.dto';
+import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { VerifyRegDTO } from './dto/verifyReg.dto';
 import { EmailVerificationChallenge, VerificationPurpose } from './entities/email-verification-challenge.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
@@ -384,5 +386,80 @@ export class AuthService {
         return this.userService.findProfile(userId);
     }
 
+
+    async forgotPassword(dto:ForgotPasswordDTO){
+        const email = dto.email.trim().toLowerCase()
+
+        const user = await this.userService.findOneByEmail(email)
+
+        if(!user) return {msg:"If an account exists, an email has been sent"}
+
+        try {
+            return this.issueChallenge(user.id, VerificationPurpose.PASSWORD_RESET)
+        } catch (err) {
+            throw err
+        }
+    }
+
+    async resetPassword(dto:ResetPasswordDTO){
+        const secret = this.configService.getOrThrow<string>('EMAIL_SECRET')
+        const email = dto.email.trim().toLowerCase()
+        const passHash = await bcrypt.hash(dto.newPassword,12)
+
+        const result = await this.dataSource.transaction(async(manager) => {
+            const userRepo = manager.getRepository(User)
+            const challengeRepo = manager.getRepository(EmailVerificationChallenge)
+            const refreshTokenRepo = manager.getRepository(RefreshToken)
+
+            const user = await userRepo
+                        .createQueryBuilder('u')
+                        .setLock('pessimistic_write')
+                        .where('u.email = :email', {email})
+                        .getOne();
+            
+            if(!user) return {ok: false as const}
+
+            const challenge = await challengeRepo
+                    .createQueryBuilder('c')
+                    .setLock('pessimistic_write')
+                    .where('c.userId = :userId', {userId:user.id})
+                    .andWhere('c.purpose = :purpose', {purpose:VerificationPurpose.PASSWORD_RESET})
+                    .andWhere('c.consumedAt IS NULL')
+                    .orderBy('c.createdAt', 'DESC')
+                    .getOne()
+            
+            if(!challenge || challenge.expiresAt.getTime() <= Date.now()
+            || challenge.attempts > 5) return {ok:false as const}
+        
+            const submittedHash = hashVerificationCode(user.id, challenge.id,dto.code,secret)
+
+            if(!matchesVerificationCode(submittedHash,challenge.codeHash)){
+                challenge.attempts += 1
+
+                if(challenge.attempts > 5){
+                    challenge.consumedAt = new Date()
+                    
+                }
+
+                await challengeRepo.save(challenge)
+                return {ok:false as const}
+            }
+
+            challenge.consumedAt = new Date()
+            user.password = passHash;
+            await challengeRepo.save(challenge)
+            await userRepo.save(user)
+
+            await refreshTokenRepo.update({userId: user.id,
+                revokedAt: IsNull()}, {revokedAt: new Date()})
+
+
+            return {ok:false as const}
+
+        })
+        if(!result.ok) throw new BadRequestException('Invalid or expired password request code')
+        
+        return {msg: 'Password reset successful'}
+    }
 
 }
