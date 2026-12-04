@@ -3,6 +3,7 @@ import { Throttle } from '@nestjs/throttler';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { AuthService } from './auth.service';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
+import { LogoutDto } from './dto/logout.dto';
 import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { VerifyRegDTO } from './dto/verifyReg.dto';
@@ -53,4 +54,10 @@ export class AuthController {
     async resetPassword(@Body() dto:ResetPasswordDTO){
         return this.authService.resetPassword(dto)
     }
+
+    @Post('logout')
+    logout(@Body() dto:LogoutDto, @Req() req:any){
+        return this.authService.logout(req.user.id,dto.refreshToken)
+    }
 }
+

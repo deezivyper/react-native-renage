@@ -316,7 +316,7 @@ export class AuthService {
         if(!passwordMatched) throw new UnauthorizedException('Invalid Credentials')
         
         const {password, ...result} = user
-        return user
+        return result
     }
 
     async login(user:User){
@@ -341,7 +341,8 @@ export class AuthService {
         if(!user) throw new BadRequestException('Invalid or expired verification code')
         
             try {
-                return this.issueChallenge(user.id, VerificationPurpose.REGISTRATION)
+                await this.issueChallenge(user.id, VerificationPurpose.REGISTRATION)
+                return { message: 'If the account exists, a new code has been sent.' };
             } catch (err) {
                 throw err
             }
@@ -462,4 +463,16 @@ export class AuthService {
         return {msg: 'Password reset successful'}
     }
 
+    async logout(userId:string, refreshToken:string){
+        const tokenHash = this.hashRefreshToken(refreshToken)
+        const storedToken = await this.refreshTokenRepo.findOneBy({
+            tokenHash,userId
+        })
+
+        if(storedToken){
+            await this.revokeFamilyToken(storedToken.familyId)
+        }
+
+        return {msg: "Logged out successfully"}
+    }
 }
