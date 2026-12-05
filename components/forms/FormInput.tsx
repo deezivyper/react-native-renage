@@ -6,14 +6,13 @@ interface FormInputProps extends TextInputProps  {
 }
 
 
-const FormInput = ({label,error,placeholder,...props}:FormInputProps) => {
+const FormInput = ({label,error,...props}:FormInputProps) => {
   return (
-    <View className="mt-5">
-        <Text className="text-lg font-sans-semibold text-primary ">
+    <View className="mt-4">
+        <Text className="text-base font-sans-semibold text-primary ">
             {label}
         </Text>
         <TextInput {...props}
-            placeholder={placeholder}
             placeholderTextColor="#9CA3AF"
             className={`${error ? 'border-red-400' : 'border-primary/30' } border  rounded-2xl p-4 text-base font-sans-medium mt-2`} />
         

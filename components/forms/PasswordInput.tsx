@@ -10,8 +10,8 @@ const PasswordInput = ({label,error,...props}:PasswordInputProps) => {
     const [showPassword, setShowPassword] = useState(false);
 
   return (
-   <View className="mt-5">
-    <Text className="text-lg font-sans-semibold text-primary">{label}</Text>
+   <View className="mt-4">
+    <Text className="text-base font-sans-semibold text-primary">{label}</Text>
     <View className="relative">
     <TextInput
         {...props}

@@ -2,13 +2,14 @@ import FormInput from "@/components/forms/FormInput";
 import PasswordInput from "@/components/forms/PasswordInput";
 import { icons } from "@/constants/icons";
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import { SigninFormType, signinSchema } from "../schema/auth.schema";
 
 
 const Signin = () => {
+  const router = useRouter()
   const {control, handleSubmit, formState:{errors}} = useForm<SigninFormType>(
     {
       resolver: zodResolver(signinSchema),
@@ -19,14 +20,7 @@ const Signin = () => {
     }
   )
   return (
-    <SafeAreaView className="bg-background flex-1">
-      <KeyboardAvoidingView
-       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-       >
-      <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+
       <View className="flex flex-col items-center justify-center py-10 px-5 ">
         <View className="flex flex-row items-center justify-center gap-4">
           <Image source={icons.logo} className="size-20" resizeMode="contain" />
@@ -77,6 +71,7 @@ const Signin = () => {
                     label="Password"
                     placeholder="Enter password"
                     onChangeText={onChange}
+                    error={errors.password?.message}
                     value={value}
                 />
               )}
@@ -89,15 +84,14 @@ const Signin = () => {
 
             <Text className="text-base mt-4 text-center font-sans-semibold text-muted-foreground">
               New to Renage? 
-              <Text className="!text-accent"> Create an account</Text>
+              <TouchableOpacity onPress={() => router.push('/(auth)/sign-up')}>
+                <Text className="!text-accent"> Create an account</Text>
+              </TouchableOpacity>
             </Text>
         </View>
         
       </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
-      
-    </SafeAreaView>
+     
   );
 };
 
