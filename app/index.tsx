@@ -1,6 +1,7 @@
-import { Redirect } from "expo-router";
+
+import Onboarding from "./onboarding";
 
 export default function Index() {
-return <Redirect href="/(tabs)" />;
+return <Onboarding  />;
 
 }

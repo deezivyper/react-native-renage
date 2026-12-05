@@ -1,18 +1,103 @@
-import { Link } from "expo-router";
-import React from "react";
-import { Text, View } from "react-native";
+import FormInput from "@/components/forms/FormInput";
+import PasswordInput from "@/components/forms/PasswordInput";
+import { icons } from "@/constants/icons";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from "react-hook-form";
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { SigninFormType, signinSchema } from "../schema/auth.schema";
+
 
 const Signin = () => {
+  const {control, handleSubmit, formState:{errors}} = useForm<SigninFormType>(
+    {
+      resolver: zodResolver(signinSchema),
+      defaultValues:{
+        email:"",
+        password: ""
+      }
+    }
+  )
   return (
-    <View>
-      <Text>Signin Page</Text>
-      <Link
-        href="/(auth)/sign-up"
-        className="bg-primary mt-4 p-4 text-white rounded"
-      >
-        Go to Sign up
-      </Link>
-    </View>
+    <SafeAreaView className="bg-background flex-1">
+      <KeyboardAvoidingView
+       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+       >
+      <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+      <View className="flex flex-col items-center justify-center py-10 px-5 ">
+        <View className="flex flex-row items-center justify-center gap-4">
+          <Image source={icons.logo} className="size-20" resizeMode="contain" />
+          <View className="flex flex-col items-start justify-center">
+            <Text className="text-3xl font-sans-extrabold text-primary">
+              Renage
+            </Text>
+            <Text className="-mt-1 text-sm font-sans-bold uppercase text-muted-foreground tracking-[1px]">
+              Smart Billing
+            </Text>
+          </View>
+        </View>
+
+
+        <View className="mt-20 flex items-center justify-center">
+          <Text className="text-3xl font-sans-extrabold text-pretty">
+            Welcome back
+          </Text>
+          <Text className="text-base font-sans-medium text-muted-foreground mt-2 max-w-[320px]">
+            Signin to continue managing your subscription
+          </Text>
+        </View>
+
+        <View className="mt-8 flex gap-4 self-start border border-muted-foreground/10 w-full rounded-2xl p-5">
+          <Controller 
+            control={control}
+            name="email"
+            render={({field}) => (
+              <FormInput
+                label="Email"
+                placeholder="Enter your email"
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                value={field.value}
+                error={errors.email?.message}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="password"
+              render={({field:{onChange,value,}}) => (
+                <PasswordInput
+                    label="Password"
+                    placeholder="Enter password"
+                    onChangeText={onChange}
+                    value={value}
+                />
+              )}
+            />
+            
+
+            <TouchableOpacity className="bg-accent rounded-2xl items-center py-4 mt-6 ">
+              <Text className="text-white/80 text-xl font-sans-bold">Sign in</Text>
+            </TouchableOpacity>
+
+            <Text className="text-base mt-4 text-center font-sans-semibold text-muted-foreground">
+              New to Renage? 
+              <Text className="!text-accent"> Create an account</Text>
+            </Text>
+        </View>
+        
+      </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
+      
+    </SafeAreaView>
   );
 };
 
