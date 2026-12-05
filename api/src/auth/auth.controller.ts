@@ -23,7 +23,7 @@ export class AuthController {
         return this.authService.login(req.user)
     }
 
-    @Post('register')
+    @Post('signup')
     async register(@Body() dto:CreateUserDto){
         return this.authService.register(dto)
     }
