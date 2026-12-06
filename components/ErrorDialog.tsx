@@ -101,11 +101,11 @@ export default function AppErrorDialog({
               <Feather name="alert-circle" size={24} color="black" />
           </View>
 
-          <Text className="mb-2 text-center font-sans-semibold text-[21px] leading-[29px] text-muted-foreground">
+          <Text className="mb-2 text-center font-sans-semibold text-base leading-[29px] text-muted-foreground">
             {title}
           </Text>
 
-          <Text className="mb-7 text-center font-sans-medium text-sm leading-[22px] text-muted-foreground">
+          <Text className="mb-7 text-center font-sans-medium text-base leading-[22px] text-red-600">
             {message}
           </Text>
 

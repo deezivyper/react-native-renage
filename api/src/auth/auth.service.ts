@@ -35,10 +35,10 @@ export class AuthService {
     }
 
     private hashRefreshToken(token: string): string {
-        return createHash('sha26')
+        return createHash('sha256')
             .update(token)
             .digest('hex')
-    }
+    } 
 
     private async revokeFamilyToken(familyId:string):Promise<void>{
         await this.refreshTokenRepo.update(familyId,{

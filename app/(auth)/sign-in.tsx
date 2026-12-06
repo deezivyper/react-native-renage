@@ -1,15 +1,20 @@
+import AppErrorDialog from "@/components/ErrorDialog";
 import FormInput from "@/components/forms/FormInput";
 import PasswordInput from "@/components/forms/PasswordInput";
 import { icons } from "@/constants/icons";
+import api from "@/services/api";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from "expo-router";
+import { useMutation } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { SigninFormType, signinSchema } from "../schema/auth.schema";
+import getErrorMessage from "../utils/getErrorMessage";
 
 
 const Signin = () => {
-  const router = useRouter()
+
   const {control, handleSubmit, formState:{errors}} = useForm<SigninFormType>(
     {
       resolver: zodResolver(signinSchema),
@@ -19,8 +24,32 @@ const Signin = () => {
       }
     }
   )
-  return (
+  const [error, setError] = useState({
+    title: "Sign in failed",
+    message: "",
+    visible: false
+  })
 
+
+
+  const mutation = useMutation({
+    mutationFn: (data:SigninFormType) => {
+      return api.post('auth/login',data)
+    }
+  })
+
+  const signin = async (data:SigninFormType) => {
+    try {
+       await mutation.mutateAsync(data)
+       router.push('/(tabs)')
+    } catch (error) {
+      const msg = getErrorMessage(error)
+      setError({title:"Sign in Failed", message:msg, visible:true})
+    }
+  }
+
+  return (
+    <>
       <View className="flex flex-col items-center justify-center py-10 px-5 ">
         <View className="flex flex-row items-center justify-center gap-4">
           <Image source={icons.logo} className="size-20" resizeMode="contain" />
@@ -78,8 +107,10 @@ const Signin = () => {
             />
             
 
-            <TouchableOpacity className="bg-accent rounded-2xl items-center py-4 mt-6 ">
-              <Text className="text-white/80 text-xl font-sans-bold">Sign in</Text>
+            <TouchableOpacity onPress={() => {void handleSubmit(signin)()}} className="bg-accent rounded-2xl items-center py-4 mt-6 ">
+              <Text className="text-white/80 text-xl font-sans-bold">
+              {mutation.isPending? "....." : "Sign in"}
+              </Text>
             </TouchableOpacity>
 
             <Text className="text-base mt-4 text-center font-sans-semibold text-muted-foreground">
@@ -91,6 +122,14 @@ const Signin = () => {
         </View>
         
       </View>
+      <AppErrorDialog 
+        title={error.title}
+        message={error.message}
+        visible={error.visible}
+        onClose={() => setError({title:"",message:"",visible:false})}
+      />
+
+      </>
      
   );
 };
