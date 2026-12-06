@@ -5,7 +5,7 @@ import { icons } from "@/constants/icons";
 import api from "@/services/api";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useRouter } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from 'react-hook-form';
 import { Image, Text, TouchableOpacity, View } from "react-native";
@@ -14,7 +14,6 @@ import getErrorMessage from "../utils/getErrorMessage";
 
 
 const Signup = () => {
-  const router = useRouter()
   const {control, handleSubmit, formState:{errors}} = useForm<SignupFormType>(
     {
       resolver:zodResolver(signupSchema),
@@ -45,11 +44,9 @@ const Signup = () => {
     const {confirmPassword,...restData} = data;
     try {
       const res = await mutation.mutateAsync(restData)
-      console.log(res.data)
-
+      router.push({pathname:"/verify-email",params:{email:res.data.email}})
     } catch (error:any) {
       const msg = getErrorMessage(error)
-       console.log(msg)
       showError("Signup Failed",msg)
     }
   }
