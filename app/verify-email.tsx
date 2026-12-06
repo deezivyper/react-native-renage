@@ -1,10 +1,14 @@
+import PasswordInput from '@/components/forms/PasswordInput';
 import api from '@/services/api';
 import { Ionicons } from '@expo/vector-icons';
+import { zodResolver } from '@hookform/resolvers/zod';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { resetPassSchema, ResetPassType } from './schema/auth.schema';
 import getErrorMessage from './utils/getErrorMessage';
 
 const CODE_LENGTH = 6
@@ -25,6 +29,12 @@ async function resendCode(email:string, isPasswordReset: boolean):Promise<void>{
     await api.post( isPasswordReset? 'auth/forgot-password': 'auth/resend-verification',{email})
     await new Promise(resolve => setTimeout(resolve,700))
 }
+
+async function resetPass(email:string,code:string, newPassword:string):Promise<void>{
+    await api.post('auth/reset-password',{email,code,newPassword})
+    await new Promise(resolve => setTimeout(resolve,900))
+}
+
 
 const maskEmail = (email?:string) => {
     if(!email || !email.includes('@')) return 'your email';
@@ -104,6 +114,13 @@ const VerifyEmail = () => {
     const [code, setCode] = useState('');
     const [isFocused, setIsFocused] = useState(false);
 
+    const {control, handleSubmit,formState:{errors, isValid}} = useForm<ResetPassType>({
+        resolver: zodResolver(resetPassSchema),
+        defaultValues:{
+            newPassword:"",
+            confirmPasswordr:""
+        }
+    })
 
     const [feedback, setFeedback] = useState<Feedback>(null);
     const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
@@ -111,8 +128,11 @@ const VerifyEmail = () => {
 
 
     const isComplete = code.length === CODE_LENGTH;
-    const isBusy = status === 'loading' || status === 'success'
+    const isBusy = status === 'loading' || status === 'success';
+
+
     const canSubmit = isComplete && status === 'idle' 
+    
 
     const getBoxState = (index:number): BoxState => {
         if(status === 'error') return 'error'
@@ -140,7 +160,7 @@ const VerifyEmail = () => {
         ]).start();
     }, [shakeX]);
 
-    const handleSubmit =  async(value: string) => {
+    const handleVerify =  async(value: string,data?:ResetPassType) => {
             if(value.length !== CODE_LENGTH || status !== 'idle') return
         
 
@@ -149,7 +169,11 @@ const VerifyEmail = () => {
             setFeedback(null)
 
             try{
-                await verifyCode(email ?? '', value)
+                if(isPasswordReset){
+                    await resetPass(email ?? '',value,data?.newPassword ?? '')
+                }else{
+                    await verifyCode(email ?? '', value)
+                }
                 setStatus('success')
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
                 setTimeout(
@@ -179,7 +203,7 @@ const VerifyEmail = () => {
 
         setCode(cleaned)
         if(feedback) setFeedback(null)
-        if(cleaned.length === CODE_LENGTH) handleSubmit(cleaned)
+        if(cleaned.length === CODE_LENGTH && !isPasswordReset) handleVerify(cleaned)
     }
 
     const handleResend = async() => {
@@ -220,7 +244,9 @@ const VerifyEmail = () => {
 
 
   return (
-        <SafeAreaView className="flex-1 p-5">
+        <SafeAreaView className="flex-1 p-5"
+        
+        >
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
@@ -228,6 +254,7 @@ const VerifyEmail = () => {
                 contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
+                showsVerticalScrollIndicator={false}
             >
                 <Pressable
                     onPress={() => router.back()}
@@ -290,6 +317,39 @@ const VerifyEmail = () => {
                     </View>
                 </Animated.View>
 
+                {isPasswordReset && isComplete && 
+                <>
+                        <Controller
+                                control={control}
+                                name="newPassword"
+                                render={({field:{value,onChange}}) => (
+                                  <PasswordInput
+                                      label="Password"
+                                      placeholder="Enter password"
+                                      value={value}
+                                      onChangeText={onChange}
+                                      error={errors.newPassword?.message}
+                                    />
+                                )}
+                                />
+                
+                            <Controller
+                                control={control}
+                                name="confirmPasswordr"
+                                render={({field:{value,onChange}}) => (
+                                  <PasswordInput
+                                      label="Confirm Password"
+                                      placeholder="Enter confirm password"
+                                      value={value}
+                                      onChangeText={onChange}
+                                      error={errors.confirmPasswordr?.message}
+                                    />
+                                )}
+                                />
+                </>
+                
+                }
+
                 <View className='mt-3.5 min-h-[44px] justify-center'>
                     {feedback && 
                     <View className='flex-row items-center justify-center gap-1.5'>
@@ -310,7 +370,7 @@ const VerifyEmail = () => {
 
 
                 <Pressable
-                    onPress={() => handleSubmit(code)}
+                    onPress={() => {void handleSubmit(data => handleVerify(code,data))()}}
                     disabled={!canSubmit}
                     accessibilityRole='button'
                     accessibilityState={{disabled: !canSubmit, busy: status === 'loading'}}

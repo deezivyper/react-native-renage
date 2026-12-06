@@ -227,6 +227,7 @@ export class AuthService {
             }
         })
 
+
         await this.mailProducer.sendVerificationCode(result.email,result.name,result.code,
             purpose
         )
@@ -422,7 +423,7 @@ export class AuthService {
                         .setLock('pessimistic_write')
                         .where('u.email = :email', {email})
                         .getOne();
-            
+        
             if(!user) return {ok: false as const}
 
             const challenge = await challengeRepo
@@ -434,6 +435,7 @@ export class AuthService {
                     .orderBy('c.createdAt', 'DESC')
                     .getOne()
             
+  
             if(!challenge || challenge.expiresAt.getTime() <= Date.now()
             || challenge.attempts > 5) return {ok:false as const}
         
@@ -460,7 +462,7 @@ export class AuthService {
                 revokedAt: IsNull()}, {revokedAt: new Date()})
 
 
-            return {ok:false as const}
+            return {ok:true as const}
 
         })
         if(!result.ok) throw new BadRequestException('Invalid or expired password request code')

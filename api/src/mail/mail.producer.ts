@@ -20,7 +20,7 @@ export class MailProducer{
                         to,name,code,purpose
                     })
                 case VerificationPurpose.PASSWORD_RESET:
-                    this.queue.add(SEND_FORGOT_PASSWORD_CODE, {
+                    return this.queue.add(SEND_FORGOT_PASSWORD_CODE, {
                         to,name,code,purpose
                     })
                 default:

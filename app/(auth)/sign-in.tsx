@@ -105,7 +105,9 @@ const Signin = () => {
                 />
               )}
             />
-            
+            <TouchableOpacity onPress={() => router.push('/forgot-password')}>
+              <Text  className="text-sm font-sans-semibold text-accent self-end">Forgot Password?</Text>
+            </TouchableOpacity>
 
             <TouchableOpacity onPress={() => {void handleSubmit(signin)()}} className="bg-accent rounded-2xl items-center py-4 mt-6 ">
               <Text className="text-white/80 text-xl font-sans-bold">
