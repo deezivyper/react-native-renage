@@ -8,8 +8,8 @@ import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Animated, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { resetPassSchema, ResetPassType } from './schema/auth.schema';
-import getErrorMessage from './utils/getErrorMessage';
+import { resetPassSchema, ResetPassType } from '../../schema/auth.schema';
+import getErrorMessage from '../../utils/getErrorMessage';
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30

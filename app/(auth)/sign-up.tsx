@@ -9,8 +9,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Image, Text, TouchableOpacity, View } from "react-native";
-import { SignupFormType, signupSchema } from "../schema/auth.schema";
-import getErrorMessage from "../utils/getErrorMessage";
+import { SignupFormType, signupSchema } from "../../schema/auth.schema";
+import getErrorMessage from "../../utils/getErrorMessage";
 
 
 const Signup = () => {

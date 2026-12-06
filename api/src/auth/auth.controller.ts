@@ -78,7 +78,6 @@ export class AuthController {
     @Get('profile')
     @UseGuards(JwtAuthGuard)
     async profile(@Req() req:any){
-        console.log(req.user)
         return this.authService.getProfile(req.user.id)
     }
 }

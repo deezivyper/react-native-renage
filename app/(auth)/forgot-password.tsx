@@ -9,8 +9,8 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { ActivityIndicator, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { ForgotPassType, forgotPasswordSchema } from "./schema/auth.schema"
-import getErrorMessage from "./utils/getErrorMessage"
+import { ForgotPassType, forgotPasswordSchema } from "../../schema/auth.schema"
+import getErrorMessage from "../../utils/getErrorMessage"
 
 const ForgotPassword = () => {
     const {control,handleSubmit,formState:{errors}} = useForm<ForgotPassType>({
