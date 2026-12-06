@@ -1,6 +1,11 @@
 import type { ImageSourcePropType } from "react-native";
 
 declare global {
+  interface User {
+    id: string
+    name: string;
+    email: string;
+  }
   interface AppTab {
     name: string;
     title: string;

@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { AuthService } from './auth.service';
@@ -9,6 +9,7 @@ import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { VerifyEmailChangeDto } from './dto/verify-email-change.dto';
 import { VerifyRegDTO } from './dto/verifyReg.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { LocalAuthGuard } from './local-auth.guard';
 
 @Controller('auth')
@@ -72,6 +73,13 @@ export class AuthController {
     @Post('logout')
     logout(@Body() dto:LogoutDto, @Req() req:any){
         return this.authService.logout(req.user.id,dto.refreshToken)
+    }
+
+    @Get('profile')
+    @UseGuards(JwtAuthGuard)
+    async profile(@Req() req:any){
+        console.log(req.user)
+        return this.authService.getProfile(req.user.id)
     }
 }
 

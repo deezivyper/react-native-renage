@@ -1,13 +1,20 @@
 import { tabs } from "@/constants/data";
 import { colors, components } from "@/constants/theme";
 import clsx from "clsx";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Image, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useAuthStore from "../store/auth.store";
 
 const tabBar = components.tabBar;
 
 export default function TabLayout() {
+  const loading = useAuthStore(state => state.loading)
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+  
+  if(loading) return null
+  if(!isAuthenticated) return <Redirect href="/(auth)/sign-in" />
+
   const insets = useSafeAreaInsets();
 
   const TabIcon = ({ focused, icon }: TabIconProps) => (

@@ -8,7 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from 'react-hook-form';
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from "react-native";
 import { SignupFormType, signupSchema } from "../schema/auth.schema";
 import getErrorMessage from "../utils/getErrorMessage";
 
@@ -141,7 +141,13 @@ const Signup = () => {
                 />
 
           <TouchableOpacity onPress={() => {void handleSubmit(signUp)()}} className="bg-accent rounded-2xl items-center py-4 mt-6 ">
-            <Text className="text-white/80 text-xl font-sans-bold">Sign up</Text>
+            <Text className="text-white/80 text-xl font-sans-bold">
+            {mutation.isPending ? 
+          <ActivityIndicator color="#ffffff" />
+          :
+              "Sign up"
+          }
+            </Text>
           </TouchableOpacity>
 
           <Text className="text-base mt-4 text-center font-sans-semibold text-muted-foreground">

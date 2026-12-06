@@ -8,12 +8,14 @@ import { useMutation } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Text, TouchableOpacity, View } from "react-native";
+import { saveToken } from "../libs/auth-storage";
 import { SigninFormType, signinSchema } from "../schema/auth.schema";
+import useAuthStore from "../store/auth.store";
 import getErrorMessage from "../utils/getErrorMessage";
 
-
 const Signin = () => {
+  const fetchUser = useAuthStore(state => state.fetchUser);
 
   const {control, handleSubmit, formState:{errors}} = useForm<SigninFormType>(
     {
@@ -40,8 +42,11 @@ const Signin = () => {
 
   const signin = async (data:SigninFormType) => {
     try {
-       await mutation.mutateAsync(data)
-       router.push('/(tabs)')
+       const res = await mutation.mutateAsync(data)
+       const {accessToken,refreshToken} = res.data
+       await saveToken(accessToken, refreshToken)
+       await fetchUser()
+       router.replace('/(tabs)')
     } catch (error) {
       const msg = getErrorMessage(error)
       setError({title:"Sign in Failed", message:msg, visible:true})
@@ -111,7 +116,9 @@ const Signin = () => {
 
             <TouchableOpacity onPress={() => {void handleSubmit(signin)()}} className="bg-accent rounded-2xl items-center py-4 mt-6 ">
               <Text className="text-white/80 text-xl font-sans-bold">
-              {mutation.isPending? "....." : "Sign in"}
+              {mutation.isPending?
+              <ActivityIndicator color="#ffffff" />
+              : "Sign in"}
               </Text>
             </TouchableOpacity>
 

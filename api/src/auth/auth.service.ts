@@ -389,9 +389,7 @@ export class AuthService {
         return this.getProfile(userId)
     }
 
-    getProfile(userId: string) {
-        return this.userService.findProfile(userId);
-    }
+ 
 
 
     async forgotPassword(dto:ForgotPasswordDTO){
@@ -481,5 +479,10 @@ export class AuthService {
         }
 
         return {msg: "Logged out successfully"}
+    }
+
+
+    getProfile(userId: string) {
+        return this.userService.findProfile(userId);
     }
 }
