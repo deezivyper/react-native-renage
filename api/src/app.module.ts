@@ -10,6 +10,7 @@ import { typeOrmAsyncConfig } from './db/data-source';
 import { validate } from './env.validation';
 import { MailModule } from './mail/mail.module';
 import { UsersModule } from './users/users.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -52,7 +53,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
                 removeOnFail: { age: 3600 },                   // keep failures for 1 hour
             },
         })
-    })
+    }),
+    SubscriptionModule
 ],
   controllers: [AppController],
   providers: [AppService],

@@ -24,6 +24,11 @@ export class AuthController {
         return this.authService.login(req.user)
     }
 
+    @Post('refresh')
+    refresh(@Body('refreshToken') refreshToken:string){
+        return this.authService.refresh(refreshToken)
+    }
+
     @Post('signup')
     async register(@Body() dto:CreateUserDto){
         return this.authService.register(dto)

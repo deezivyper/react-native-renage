@@ -42,7 +42,7 @@ export class AuthService {
 
     private async revokeFamilyToken(familyId:string):Promise<void>{
         await this.refreshTokenRepo.update(familyId,{
-            revokedAt: Date.now()
+            revokedAt: new Date()
         })
     }
 
@@ -90,7 +90,7 @@ export class AuthService {
         const expiresAt = new Date( Date.now() + 30 * 24 * 60 * 60 * 1000)
 
         await this.refreshTokenRepo.save(
-            this.refreshTokenRepo.create({tokenHash,expiresAt,familyExpiresAt,familyId})
+            this.refreshTokenRepo.create({userId:user.id,tokenHash,expiresAt,familyExpiresAt,familyId})
         )
 
         return {
@@ -131,7 +131,7 @@ export class AuthService {
         await this.refreshTokenRepo.save(storedToken)
         
         const user = await this.userService.findOne(storedToken.userId)
-
+     
         if(!user){
             throw new UnauthorizedException()
         }
