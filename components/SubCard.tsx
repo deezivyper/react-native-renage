@@ -1,10 +1,13 @@
 import { formatCurrency, formatStatusLabel, formatSubscriptionDateTime } from '@/libs/utils'
+import { getSubscriptionIcon } from '@/constants/icons'
 import clsx from 'clsx'
 import { Image, Pressable, Text, View } from 'react-native'
 
-const SubCard = ({name, price,currency,icon, billing, color,
+const SubCard = ({name, price,currency,icon,iconName, billing, color,
     renewalDate, category, plan, onPress, expanded,status, paymentMethod,startDate
 }: SubscriptionCardProps) => {
+  const iconSource = iconName ? getSubscriptionIcon(iconName) : icon ?? getSubscriptionIcon()
+  
   return (
     <Pressable className={clsx("rounded-2xl p-4 border border-border", expanded? "bg-subscription": "bg-card")}
         style={!expanded && color?{backgroundColor: color}: {}}
@@ -12,7 +15,7 @@ const SubCard = ({name, price,currency,icon, billing, color,
     >
         <View className="flex-row items-center py-2 ">
             <View className="flex-1 min-w-0 flex-row items-center gap-3">
-                <Image source={icon} className="size-16 rounded-lg" />
+                <Image source={iconSource} className="size-16 rounded-lg" />
                 <View className="min-w-0 flex-1">
                     <Text numberOfLines={1} className="mb-1 font-sans-bold text-lg text-primary">
                         {name}

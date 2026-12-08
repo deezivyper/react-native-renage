@@ -16,6 +16,22 @@ export class SubscriptionService {
     return this.subRepo.save(this.subRepo.create(dto));
   }
 
+  async search(query?: string): Promise<Subscription[]> {
+    const term = query?.trim();
+    if (!term || ['undefined', 'null'].includes(term.toLowerCase())) {
+      return this.findAll();
+    }
+
+    return this.subRepo
+      .createQueryBuilder('sub')
+      .where(
+        '(sub.name ILIKE :term OR sub.category ILIKE :term OR sub.plan ILIKE :term)',
+        { term: `%${term}%` },
+      )
+      .orderBy('sub.startDate', 'DESC')
+      .getMany();
+  }
+
   findAll() {
     return this.subRepo.find({order:{startDate:"DESC"}});
   }

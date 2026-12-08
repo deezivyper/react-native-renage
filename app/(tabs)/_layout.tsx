@@ -11,11 +11,12 @@ const tabBar = components.tabBar;
 export default function TabLayout() {
   const loading = useAuthStore(state => state.loading)
   const isAuthenticated = useAuthStore(state => state.isAuthenticated)
-  
+
 
 
   if(loading) return null
   if(!isAuthenticated) return <Redirect href="/(auth)/sign-in" />
+
 
   const insets = useSafeAreaInsets();
 

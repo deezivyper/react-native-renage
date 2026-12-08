@@ -19,7 +19,8 @@ declare global {
 
   interface Subscription {
     id: string;
-    icon: ImageSourcePropType;
+    icon?: ImageSourcePropType;
+    iconName?: string;
     name: string;
     plan?: string;
     category?: string;

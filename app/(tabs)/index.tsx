@@ -1,10 +1,12 @@
 import ListHeading from "@/components/ListHeading";
 import SubCard from "@/components/SubCard";
 import UpcomingSubCard from "@/components/UpcomingSubCard";
-import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { HOME_BALANCE, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/libs/utils";
+import api from "@/services/api";
+import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { FlatList, Image, Text, View } from "react-native";
@@ -13,6 +15,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Index() {
 
   const [expandedSubsriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+
+  const getSubs = async () => {
+    const res =await api.get('subscriptions/search')
+    return res.data
+  }
+  const {data, isPending} = useQuery({
+    queryKey: ['subs'],
+    queryFn: getSubs
+  })
+  
+
   return (
     <SafeAreaView className="flex-1 p-5 bg-background">
       
@@ -67,7 +80,7 @@ export default function Index() {
             <ListHeading title="All Subscriptions"/>
                   </>
                 )}
-                data={HOME_SUBSCRIPTIONS}
+                data={data}
                 keyExtractor={(item) => item.id}
                 renderItem={({item}) => (
                 <SubCard 

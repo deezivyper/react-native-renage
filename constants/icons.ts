@@ -41,3 +41,15 @@ export const icons = {
 } as const;
 
 export type IconKey = keyof typeof icons;
+
+function isIconKey(iconName: string): iconName is IconKey {
+  return Object.prototype.hasOwnProperty.call(icons, iconName);
+}
+
+export function getSubscriptionIcon(iconName?: string) {
+  if (iconName && isIconKey(iconName)) {
+    return icons[iconName];
+  }
+
+  return icons.wallet;
+}
