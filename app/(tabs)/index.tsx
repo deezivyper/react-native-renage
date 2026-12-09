@@ -1,30 +1,59 @@
+import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
+import AppErrorDialog from "@/components/ErrorDialog";
 import ListHeading from "@/components/ListHeading";
 import SubCard from "@/components/SubCard";
 import UpcomingSubCard from "@/components/UpcomingSubCard";
-import { HOME_BALANCE, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { HOME_BALANCE, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/libs/utils";
 import api from "@/services/api";
-import { useQuery } from "@tanstack/react-query";
+import useAuthStore from "@/store/auth.store";
+import getErrorMessage from "@/utils/getErrorMessage";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { FlatList, Image, Text, View } from "react-native";
+import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
 
   const [expandedSubsriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+  const [viewModal, setViewModal] = useState<boolean>(false)
+  const user = useAuthStore(state => state.user)
+  const queryClient = useQueryClient()
+  const [error, setError] = useState({
+    visible:false,
+    title:"",
+    message: ""
+  })
 
   const getSubs = async () => {
-    const res =await api.get('subscriptions/search')
+    const res = await api.get('subscriptions/search')
     return res.data
   }
   const {data, isPending} = useQuery({
     queryKey: ['subs'],
     queryFn: getSubs
   })
-  
+
+  const addSub = useMutation({
+    mutationFn: async (data:Subscription) => {
+      await api.post('subscriptions',data)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['subs'] })
+      setViewModal(false)
+    },
+    onError: (err) => {
+      console.log(err)
+      const msg = getErrorMessage(err)
+      setError({title:"Create Subscription Error",message:msg,visible:true})
+    }
+  })
+
+
+
 
   return (
     <SafeAreaView className="flex-1 p-5 bg-background">
@@ -38,10 +67,12 @@ export default function Index() {
         <View className="flex-row items-center">
           <Image source={images.avatar} className="size-16 rounded-full" />
           <Text className="ml-4 text-2xl font-sans-bold text-primary">
-            Hello, {HOME_USER.name}!
+            Hello, {user?.name}!
           </Text>
         </View>
+        <TouchableOpacity onPress={() => setViewModal(true)}>
         <Image source={icons.add} className="size-12" />
+        </TouchableOpacity>
       </View>
 
  
@@ -97,6 +128,18 @@ export default function Index() {
                 contentContainerClassName="pb-30"
                 />   
       
+      <CreateSubscriptionModal
+        visible={viewModal}
+        onClose={() => setViewModal(false)}
+        onSubmit={addSub}
+        />
+      
+      <AppErrorDialog
+        visible={error.visible}
+        title={error.title}
+        message={error.message}
+        onClose={() => setError({visible:false,title:"",message:""})}
+      />
 
     </SafeAreaView>
   );

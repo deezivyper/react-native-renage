@@ -10,6 +10,7 @@ import github from "@/assets/icons/github.png";
 import home from "@/assets/icons/home.png";
 import logo from '@/assets/icons/logo.png';
 import medium from "@/assets/icons/medium.png";
+import netflix from "@/assets/icons/netflix.png";
 import menu from "@/assets/icons/menu.png";
 import notion from "@/assets/icons/notion.png";
 import openai from "@/assets/icons/openai.png";
@@ -29,6 +30,7 @@ export const icons = {
   plus,
   notion,
   dropbox,
+  netflix,
   openai,
   adobe,
   medium,
@@ -41,6 +43,24 @@ export const icons = {
 } as const;
 
 export type IconKey = keyof typeof icons;
+
+export const SUBSCRIPTION_ICON_OPTIONS = [
+  { key: 'generic', label: 'Generic' },
+  { key: 'adobe', label: 'Adobe' },
+  { key: 'canva', label: 'Canva' },
+  { key: 'claude', label: 'Claude' },
+  { key: 'dropbox', label: 'Dropbox' },
+  { key: 'figma', label: 'Figma' },
+  { key: 'github', label: 'GitHub' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'netflix', label: 'Netflix' },
+  { key: 'notion', label: 'Notion' },
+  { key: 'openai', label: 'OpenAI' },
+  { key: 'spotify', label: 'Spotify' },
+] as const;
+
+export type SubscriptionIconName =
+  (typeof SUBSCRIPTION_ICON_OPTIONS)[number]['key'];
 
 function isIconKey(iconName: string): iconName is IconKey {
   return Object.prototype.hasOwnProperty.call(icons, iconName);

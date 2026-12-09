@@ -37,7 +37,7 @@ const useAuthStore = create<AuthState>((set) => ({
             }
             
             const res = await api.get('auth/profile')
-            set({user:res.data.user, isAuthenticated:true})
+            set({user:res.data, isAuthenticated:true})
         } catch (error) {
             console.log(error,"Error fetching authenticated user")
             set({user:null, isAuthenticated:false})
