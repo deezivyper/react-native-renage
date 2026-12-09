@@ -1,15 +1,28 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { User } from '../users/entities/user.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { SubscriptionService } from './subscription.service';
+
+interface AuthenticatedRequest {
+  user: User;
+}
 
 @Controller('subscriptions')
 export class SubscriptionController {
   constructor(private readonly subscriptionService: SubscriptionService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() dto: CreateSubscriptionDto) {
-    return this.subscriptionService.create(dto);
+  create(@Body() dto: CreateSubscriptionDto, @Req() req: AuthenticatedRequest) {
+    return this.subscriptionService.create(dto, req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('monthly-spend')
+  monthlySpend(@Req() req: AuthenticatedRequest) {
+    return this.subscriptionService.monthlySpend(req.user.id);
   }
 
   @Get('search')

@@ -3,7 +3,6 @@ import AppErrorDialog from "@/components/ErrorDialog";
 import ListHeading from "@/components/ListHeading";
 import SubCard from "@/components/SubCard";
 import UpcomingSubCard from "@/components/UpcomingSubCard";
-import { HOME_BALANCE } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/libs/utils";
@@ -11,11 +10,15 @@ import api from "@/services/api";
 import useAuthStore from "@/store/auth.store";
 import getErrorMessage from "@/utils/getErrorMessage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import dayjs from "dayjs";
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+interface MonthlySpendByCurrency {
+  currency: string;
+  monthlySpend: number;
+}
 
 export default function Index() {
 
@@ -39,6 +42,11 @@ export default function Index() {
     return res.data
   }
 
+  const getMonthlySpend = async (): Promise<MonthlySpendByCurrency[]> => {
+    const res = await api.get('subscriptions/monthly-spend')
+    return res.data
+  }
+
   const {data, isPending} = useQuery({
     queryKey: ['subs'],
     queryFn: getSubs
@@ -49,12 +57,22 @@ export default function Index() {
     queryFn: getUpcoming
   })
 
+  const {
+    data: monthlySpend,
+    isPending: monthlySpendPending,
+    isError: monthlySpendError,
+  } = useQuery({
+    queryKey: ['monthlySpend'],
+    queryFn: getMonthlySpend,
+  })
+
   const addSub = useMutation({
     mutationFn: async (data:Subscription) => {
       await api.post('subscriptions',data)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subs'] })
+      queryClient.invalidateQueries({ queryKey: ['monthlySpend'] })
       setViewModal(false)
     },
     onError: (err) => {
@@ -90,15 +108,27 @@ export default function Index() {
  
       <View className="my-2.5  min-h-52 justify-between gap-5 rounded-bl-4xl rounded-tr-4xl bg-accent p-6">
         <Text className="text-xl font-sans-semibold text-white/80">
-          Balance
+          Monthly spend
         </Text>
         <View className="flex-row items-center justify-between">
-          <Text className="text-4xl font-sans-extrabold text-white">
-            {formatCurrency(HOME_BALANCE.amount)}
-          </Text>
-          <Text className="text-xl font-sans-medium text-white">
-            {dayjs(HOME_BALANCE.nextRenewalDate).format("MM/DD")}
-          </Text>
+          <View>
+            {monthlySpendPending ? (
+              <Text className="text-xl font-sans-medium text-white">Loading...</Text>
+            ) : monthlySpendError ? (
+              <Text className="text-xl font-sans-medium text-white">Unavailable</Text>
+            ) : monthlySpend?.length ? (
+              monthlySpend.map(({ currency, monthlySpend: amount }) => (
+                <Text key={currency} className="text-3xl font-sans-extrabold text-white">
+                  {formatCurrency(amount, currency)}
+                </Text>
+              ))
+            ) : (
+              <Text className="text-3xl font-sans-extrabold text-white">
+                {formatCurrency(0, 'USD')}
+              </Text>
+            )}
+          </View>
+          <Text className="text-xl font-sans-medium text-white">per month</Text>
         </View>
 
                       

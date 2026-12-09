@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
@@ -12,8 +16,55 @@ export class SubscriptionService {
     private subRepo: Repository<Subscription>
   ){}
 
-  create(dto: CreateSubscriptionDto) {
-    return this.subRepo.save(this.subRepo.create(dto));
+  create(dto: CreateSubscriptionDto, userId: string) {
+    return this.subRepo.save(
+      this.subRepo.create({ ...dto, user: { id: userId } }),
+    );
+  }
+
+  async monthlySpend(userId: string): Promise<{ currency: string; monthlySpend: number }[]> {
+    const subscriptions = await this.subRepo
+      .createQueryBuilder('sub')
+      .select(['sub.id', 'sub.name', 'sub.price', 'sub.currency', 'sub.billing'])
+      .innerJoin('sub.user', 'user')
+      .where('user.id = :userId', { userId })
+      .andWhere('sub.status = :status', { status: 'active' })
+      .getMany();
+
+    const totals = new Map<string, number>();
+
+    for (const subscription of subscriptions) {
+      const price = Number(subscription.price);
+      if (!Number.isFinite(price) || price < 0) {
+        throw new InternalServerErrorException(
+          `Invalid price for subscription "${subscription.name}"`,
+        );
+      }
+
+      let monthlyAmount: number;
+      switch (subscription.billing.trim().toLowerCase()) {
+        case 'monthly':
+          monthlyAmount = price;
+          break;
+        case 'yearly':
+          monthlyAmount = price / 12;
+          break;
+        default:
+          throw new InternalServerErrorException(
+            `Unsupported billing frequency "${subscription.billing}"`,
+          );
+      }
+
+      totals.set(
+        subscription.currency,
+        (totals.get(subscription.currency) ?? 0) + monthlyAmount,
+      );
+    }
+
+    return Array.from(totals, ([currency, monthlySpend]) => ({
+      currency,
+      monthlySpend: Number(monthlySpend.toFixed(2)),
+    })).sort((a, b) => a.currency.localeCompare(b.currency));
   }
 
   async search(query?: string): Promise<Subscription[]> {

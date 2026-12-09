@@ -34,6 +34,7 @@ export class CreateSubscriptionDto {
     currency: string;
 
     @IsString()
+    @IsIn(['Monthly', 'Yearly'])
     @IsNotEmpty()
     billing: string;
 
