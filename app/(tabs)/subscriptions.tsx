@@ -39,9 +39,9 @@ const Subscription = () => {
       <FlatList
         data={data}
         keyExtractor={item => item.id}
-        ListHeaderComponent={
+        ListHeaderComponent={() => (
           <View>
-            <View className="flex-1 flex-row items-center justify-between mb-10">
+            <View className="flex-row items-center justify-between mb-10">
               <TouchableOpacity onPress={() => router.back()} className="rounded-full border border-muted-foreground/20 p-4 items-center justify-center">
                 <Ionicons name="arrow-back" size={24} color="black" />
               </TouchableOpacity>
@@ -58,7 +58,7 @@ const Subscription = () => {
               onChangeText={handleSearch}
             />
           </View>
-        }
+        )}
         
         renderItem={({item}) => (
           <SubCard

@@ -42,11 +42,12 @@ declare global {
 
   interface UpcomingSubscription {
     id: string;
-    icon: ImageSourcePropType;
+    icon?: ImageSourcePropType;
+    iconName: string;
     name: string;
     price: number;
     currency?: string;
-    daysLeft: number;
+    renewalDate: Date;
   }
 
   interface UpcomingSubscriptionCardProps extends Omit<

@@ -1,17 +1,30 @@
+import { getSubscriptionIcon } from '@/constants/icons'
 import { formatCurrency } from '@/libs/utils'
+import dayjs from 'dayjs'
 import { Image, Text, View } from 'react-native'
 
-const UpcomingSubCard = ({name,price, daysLeft, icon,currency}:  UpcomingSubscription) => {
+const UpcomingSubCard = ({name,price, renewalDate,icon, iconName,currency}:  UpcomingSubscription) => {
+  const daysLeft = dayjs(renewalDate)
+    .startOf('day')
+    .diff(dayjs().startOf('day'), 'day')
+
+     const iconSource = iconName ? getSubscriptionIcon(iconName) : icon ?? getSubscriptionIcon()
   return (
     <View className="mr-4 w-44 border rounded-2xl border-black/10 p-4 bg-background">
       <View className="flex-row items-center gap-3">
-        <Image source={icon} className="size-14" />
-        <View>
+       <Image source={iconSource} className="size-8 rounded-lg" />
+        <View> 
           <Text className="text-lg font-sans-bold text-primary">
             {formatCurrency(price, currency)}
           </Text>
           <Text className="text-sm font-sans-semibold text-muted-foreground">
-            {daysLeft > 1 ? `${daysLeft} days left` : 'Last day'}
+            {daysLeft === 0
+              ? 'Due today'
+              : daysLeft === 1
+                ? '1 day left'
+                : daysLeft < 0
+                  ? 'Overdue'
+                  : `${daysLeft} days left`}
           </Text>
         </View>
       </View>

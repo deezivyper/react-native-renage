@@ -3,7 +3,7 @@ import AppErrorDialog from "@/components/ErrorDialog";
 import ListHeading from "@/components/ListHeading";
 import SubCard from "@/components/SubCard";
 import UpcomingSubCard from "@/components/UpcomingSubCard";
-import { HOME_BALANCE, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
+import { HOME_BALANCE } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/libs/utils";
@@ -33,9 +33,20 @@ export default function Index() {
     const res = await api.get('subscriptions/search')
     return res.data
   }
+
+  const getUpcoming = async () => {
+    const res = await api.get('subscriptions/upcoming')
+    return res.data
+  }
+
   const {data, isPending} = useQuery({
     queryKey: ['subs'],
     queryFn: getSubs
+  })
+
+  const {data:upcoming, isPending:upComingPending} = useQuery({
+    queryKey: ['upSubs'],
+    queryFn: getUpcoming
   })
 
   const addSub = useMutation({
@@ -95,10 +106,10 @@ export default function Index() {
 
    
    <View className="mb-5">
-        <ListHeading title="Upcoming" action={()=>{}}/>
+        <ListHeading title="Upcoming" action={()=>router.push('/subscriptions/upcoming')}/>
 
           <FlatList 
-            data={UPCOMING_SUBSCRIPTIONS}
+            data={upcoming}
             renderItem= {({item}) => (
               <UpcomingSubCard {...item} />
             )}

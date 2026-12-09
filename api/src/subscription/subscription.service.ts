@@ -32,6 +32,18 @@ export class SubscriptionService {
       .getMany();
   }
 
+  async upcomingSub(): Promise<Subscription[]>{
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    return this.subRepo
+      .createQueryBuilder('sub')
+      .where('sub.status = :status', { status: 'active' })
+      .andWhere('sub.renewalDate > :now', { now })
+      .andWhere('sub.renewalDate > :sevenDaysFromNow', { sevenDaysFromNow })
+      .orderBy('sub.renewalDate', 'ASC')
+      .getMany();
+  }
+
   findAll() {
     return this.subRepo.find({order:{startDate:"DESC"}});
   }

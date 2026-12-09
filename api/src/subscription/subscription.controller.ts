@@ -17,6 +17,11 @@ export class SubscriptionController {
     return this.subscriptionService.search(query);
   }
 
+  @Get('upcoming')
+  upcomingSub() {
+    return this.subscriptionService.upcomingSub();
+  }
+
   @Get()
   findAll() {
     return this.subscriptionService.findAll();
