@@ -12,6 +12,7 @@ import useAuthStore from "@/store/auth.store";
 import getErrorMessage from "@/utils/getErrorMessage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -94,7 +95,7 @@ export default function Index() {
 
    
    <View className="mb-5">
-        <ListHeading title="Upcoming"/>
+        <ListHeading title="Upcoming" action={()=>{}}/>
 
           <FlatList 
             data={UPCOMING_SUBSCRIPTIONS}
@@ -108,7 +109,7 @@ export default function Index() {
               No upcoming subscriptions </Text>}
             />
     </View>
-            <ListHeading title="All Subscriptions"/>
+            <ListHeading title="All Subscriptions" action={() => router.push('/(tabs)/subscriptions')}/>
                   </>
                 )}
                 data={data}

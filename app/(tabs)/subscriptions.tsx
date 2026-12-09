@@ -45,7 +45,7 @@ const Subscription = () => {
               <TouchableOpacity onPress={() => router.back()} className="rounded-full border border-muted-foreground/20 p-4 items-center justify-center">
                 <Ionicons name="arrow-back" size={24} color="black" />
               </TouchableOpacity>
-            <Text className="text-xl font-bold text-dark">My Subscriptions</Text>
+            <Text className="text-2xl font-bold text-dark">My Subscriptions</Text>
             <View className="rounded-full border border-muted-foreground/20 p-4 items-center justify-center">
             <Entypo name="dots-three-horizontal" size={24} color="black" />
             </View>

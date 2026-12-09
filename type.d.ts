@@ -56,6 +56,7 @@ declare global {
 
   interface ListHeadingProps {
     title: string;
+    action: () => void;
   }
 }
 
