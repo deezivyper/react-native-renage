@@ -7,6 +7,7 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { DataSource, IsNull, Repository } from 'typeorm';
 import { MailProducer } from '../mail/mail.producer';
 import { CreateUserDto } from '../users/dto/create-user.dto';
+import { UpdateProfileDTO } from '../users/dto/update-profile.dto';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
@@ -484,5 +485,9 @@ export class AuthService {
 
     getProfile(userId: string) {
         return this.userService.findProfile(userId);
+    }
+
+    updateProfile(userId:string,dto:UpdateProfileDTO){
+        return this.userService.update(userId,dto)
     }
 }

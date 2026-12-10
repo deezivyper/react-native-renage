@@ -92,7 +92,7 @@ export default function AppErrorDialog({
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel="Close dialog"
-            className="absolute right-4 top-4 h-9 w-9 items-center justify-center rounded-full bg-accent"
+            className="absolute right-4 top-4 h-9 w-9 items-center justify-center rounded-full bg-[#F5F7F5]"
           >
             <Feather name="x" size={24} color="black"  />
           </Pressable>

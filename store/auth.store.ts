@@ -31,6 +31,7 @@ const useAuthStore = create<AuthState>((set) => ({
                 getAccessToken(),
                 getRefreshToken()
             ])
+
             if(!accessToken && !refreshToken){
                 set({user:null, isAuthenticated:false})
                 return

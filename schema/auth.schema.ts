@@ -66,7 +66,32 @@ export const resetPassSchema = z.object({
     path: ['confirmPasswordr']
 })
 
+export const updateProfileSchema = z.object({
+    name: z
+    .string()
+    .trim()
+    .min(1, 'Please enter your name'),
+
+    email: z
+    .email('Enter a valid email address')
+    .trim(),
+
+    password: z  
+        .string()
+        .min(6, 'Password must be at least 8 characters')
+        .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+        .regex(/[a-z]/, 'Password must contain a lowercase letter')
+        .regex(/[0-9]/, 'Password must contain at least one number')
+        .regex(/[@$!%?&]/, 'Password must contain a special character')
+        .optional(),
+    
+    confirmPassword: z
+        .string()
+        .min(1, 'Please confirm your password')
+        .optional()
+})
 export type SigninFormType = z.infer<typeof signinSchema>
 export type SignupFormType = z.infer<typeof signupSchema>
 export type ForgotPassType = z.infer<typeof forgotPasswordSchema>
 export type ResetPassType = z.infer<typeof resetPassSchema>
+export type ProfileUpdateType = z.infer<typeof updateProfileSchema>

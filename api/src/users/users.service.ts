@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDTO } from './dto/update-profile.dto';
 import { User } from './entities/user.entity';
 
 @Injectable()
@@ -68,11 +68,16 @@ export class UsersService {
       }
   }
 
-  async update(id: string, dto: UpdateUserDto) {
+  async update(id: string, dto: UpdateProfileDTO) {
     const name = dto.name?.trim()
     if(!name) throw new BadRequestException('Name cannot be empty')
+
     
-    const changes: Partial<Pick<User,'id'|'name'|'email'>> = {name}
+    const changes: Partial<User> = {name}
+    if(dto.password){
+      const password = await bcrypt.hash(dto.password, 12)
+      changes.password = password
+    }
 
     const updatedResult = await this.userRepo.update(id,changes)
 

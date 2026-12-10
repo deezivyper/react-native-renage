@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/decorators/public.decorator';
 import { CreateUserDto } from '../users/dto/create-user.dto';
+import { UpdateProfileDTO } from '../users/dto/update-profile.dto';
 import { AuthService } from './auth.service';
 import { ChangeEmailDto } from './dto/change-email.dto';
 import { ForgotPasswordDTO } from './dto/forgot-password.dto';
@@ -10,7 +11,6 @@ import { ResendVerifyDTO } from './dto/resend-verify.dto';
 import { ResetPasswordDTO } from './dto/reset-password.dto';
 import { VerifyEmailChangeDto } from './dto/verify-email-change.dto';
 import { VerifyRegDTO } from './dto/verifyReg.dto';
-import { JwtAuthGuard } from './jwt-auth.guard';
 import { LocalAuthGuard } from './local-auth.guard';
 
 @Controller('auth')
@@ -26,6 +26,7 @@ export class AuthController {
         return this.authService.login(req.user)
     }
 
+    @Public()
     @Post('refresh')
     refresh(@Body('refreshToken') refreshToken:string){
         return this.authService.refresh(refreshToken)
@@ -90,9 +91,13 @@ export class AuthController {
     }
 
     @Get('profile')
-    @UseGuards(JwtAuthGuard)
     async profile(@Req() req:any){
         return this.authService.getProfile(req.user.id)
+    }
+
+    @Patch('profile')
+    updateProfile(@Req() req:any, @Body() dto:UpdateProfileDTO){
+        return this.authService.updateProfile(req.user.id,dto)
     }
 }
 
