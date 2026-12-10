@@ -1,9 +1,14 @@
 import AppErrorDialog from "@/components/ErrorDialog";
 import FormInput from "@/components/forms/FormInput";
 import PasswordInput from "@/components/forms/PasswordInput";
-import { ProfileUpdateType, updateProfileSchema } from "@/schema/auth.schema";
+import {
+  ProfileUpdateInputType,
+  ProfileUpdateType,
+  updateProfileSchema,
+} from "@/schema/auth.schema";
 import api from "@/services/api";
 import useAuthStore from "@/store/auth.store";
+import getErrorMessage from "@/utils/getErrorMessage";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
@@ -15,6 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 const Settings = () => {
   const user = useAuthStore(state => state.user)
   const setUser = useAuthStore(state => state.setUser)
+  const logout = useAuthStore(state => state.logout)
 
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState('');
@@ -25,7 +31,11 @@ const Settings = () => {
     visible:false
   })
   
-  const {control,handleSubmit,reset,formState:{errors, isSubmitting}} = useForm<ProfileUpdateType>({
+  const {control,handleSubmit,reset,formState:{errors, isSubmitting}} = useForm<
+    ProfileUpdateInputType,
+    unknown,
+    ProfileUpdateType
+  >({
     resolver:zodResolver(updateProfileSchema),
     defaultValues:{
       name: user?.name ?? '',
@@ -35,9 +45,13 @@ const Settings = () => {
 
     const saveProfile = async (values: ProfileUpdateType) => {
       try {
-        const {data: updatedUser} = await api.patch('auth/profile', {
-          name: values.name,
-        });
+        const profilePayload = {
+          name: values.name.trim(),
+          ...(values.passwordp?.trim()
+            ? { password: values.passwordp }
+            : {}),
+        };
+        const {data: updatedUser} = await api.patch('auth/profile', profilePayload);
         setUser(updatedUser);
 
         const normalizedEmail = values.email.trim().toLowerCase();
@@ -49,7 +63,8 @@ const Settings = () => {
           setPendingEmail(null);
         }
       } catch (saveError) {
-        console.error('Failed to save profile', saveError);
+        const msg = getErrorMessage(saveError)
+        console.error('Failed to save profile', msg);
         setError({
           title:'Profile Update Error',
           message:'Your profile could not be saved. Please check your connection and try again.',
@@ -85,8 +100,8 @@ const verifyEmailChange = async () => {
     reset({
       name: user?.name ?? '',
       email: user?.email ?? '',
-      password:"",
-      confirmPassword:""
+      passwordp:"",
+      confirmPasswordp:""
     });
   }, [user, reset]);
   return (
@@ -175,7 +190,7 @@ const verifyEmailChange = async () => {
             </Text>
             <Controller
               control={control}
-              name="password"
+              name="passwordp"
               render={({field:{value,onChange,onBlur}}) => (
                 <PasswordInput
                     label="Enter Password"
@@ -183,13 +198,13 @@ const verifyEmailChange = async () => {
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
-                    error={errors.password?.message}
+                    error={errors.passwordp?.message}
                 />
                 )}
             />
             <Controller
               control={control}
-              name="confirmPassword"
+              name="confirmPasswordp"
               render={({field:{value,onChange,onBlur}}) => (
                 <PasswordInput
                     label="Confirm Password"
@@ -197,23 +212,29 @@ const verifyEmailChange = async () => {
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
-                    error={errors.confirmPassword?.message}
+                    error={errors.confirmPasswordp?.message}
                 />
                 )}
             />
 
              <View className="border rounded-full border-accent mt-2">
-            <TouchableOpacity
-              onPress={() => { void handleSubmit(saveProfile)(); }}
-              disabled={isSubmitting}
-              className="flex flex-row items-center justify-center gap-5"
-            >
+                <TouchableOpacity
+                  onPress={() => { void handleSubmit(saveProfile)(); }}
+                  disabled={isSubmitting}
+                  className="flex flex-row items-center justify-center gap-5"
+                >
              
               <Text className='text-lg font-quicksand-bold text-primary text-center py-2'>
                 {isSubmitting ? 'Saving...' : 'Save Profile'}
               </Text>
               </TouchableOpacity>
               </View>
+
+              <TouchableOpacity onPress={() => logout()} className="bg-red-500 mt-10 rounded-full p-5 items-center justify-center">
+                <Text className="text-white font-sans-semibold text-base">
+                  Logout
+                </Text>
+              </TouchableOpacity>
 
         </View>
         
