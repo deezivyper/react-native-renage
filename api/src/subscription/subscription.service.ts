@@ -67,6 +67,24 @@ export class SubscriptionService {
     })).sort((a, b) => a.currency.localeCompare(b.currency));
   }
 
+  async getCurrentMonthSpend(userId:string){
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+    const subscriptions = await this.subRepo
+        .createQueryBuilder('sub')
+        .innerJoin('sub.user', 'user')
+        .where('user.id = :userId', {userId})
+        .andWhere('sub.status = :status', {status:"active"})
+        .andWhere('sub.renewalDate >= :start', { start: startOfMonth })
+        .andWhere('sub.renewalDate < :end', { end: endOfMonth })
+        .getMany()
+
+    const total = subscriptions.reduce((sum, sub) => sum+Number(sub),0)
+    return total
+  }
+
   async search(query?: string): Promise<Subscription[]> {
     const term = query?.trim();
     if (!term || ['undefined', 'null'].includes(term.toLowerCase())) {
@@ -83,14 +101,18 @@ export class SubscriptionService {
       .getMany();
   }
 
-  async upcomingSub(): Promise<Subscription[]>{
+  async upcomingSub(userId: string): Promise<Subscription[]> {
     const now = new Date();
     const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     return this.subRepo
       .createQueryBuilder('sub')
-      .where('sub.status = :status', { status: 'active' })
-      .andWhere('sub.renewalDate > :now', { now })
-      .andWhere('sub.renewalDate > :sevenDaysFromNow', { sevenDaysFromNow })
+      .innerJoin('sub.user', 'user')
+      .where('user.id = :userId', { userId })
+      .andWhere('sub.status = :status', { status: 'active' })
+      .andWhere('sub.renewalDate >= :now', { now })
+      .andWhere('sub.renewalDate <= :sevenDaysFromNow', {
+        sevenDaysFromNow,
+      })
       .orderBy('sub.renewalDate', 'ASC')
       .getMany();
   }

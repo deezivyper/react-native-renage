@@ -1,5 +1,5 @@
 import SubCard from "@/components/SubCard"
-import api from "@/services/api"
+import { getUpcomingSubscriptions } from "@/services/subscriptions"
 import { Entypo, Ionicons } from "@expo/vector-icons"
 import { useQuery } from "@tanstack/react-query"
 import { router } from "expo-router"
@@ -10,13 +10,9 @@ import { SafeAreaView } from "react-native-safe-area-context"
 const Upcoming = () => {
     const [expandedId, setExpandedId] = useState<string | null>(null);
     
-    const getUpcoming = async () => {
-        const res = await api.get('subscriptions/upcoming')
-        return res.data
-    }
-    const {data, isPending} = useQuery({
+    const {data, isPending, isError} = useQuery({
         queryKey: ['upSubs'],
-        queryFn: getUpcoming
+        queryFn: getUpcomingSubscriptions
     })
     
   return (
@@ -47,6 +43,15 @@ const Upcoming = () => {
             onPress={() => setExpandedId(expandedId === item.id ? null : item.id)}
             />
         )}
+        ListEmptyComponent={
+          <Text className="py-4 text-center text-sm font-sans-medium text-black/60">
+            {isPending
+              ? "Loading upcoming subscriptions..."
+              : isError
+                ? "Could not load upcoming subscriptions."
+                : "No upcoming subscriptions"}
+          </Text>
+        }
 
         contentContainerStyle={{gap:12}}
         contentContainerClassName="p-5 pb-40"

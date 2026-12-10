@@ -1,14 +1,15 @@
 import { getSubscriptionIcon } from '@/constants/icons'
 import { formatCurrency } from '@/libs/utils'
+import type { UpcomingSubscriptionItem } from '@/services/subscriptions'
 import dayjs from 'dayjs'
 import { Image, Text, View } from 'react-native'
 
-const UpcomingSubCard = ({name,price, renewalDate,icon, iconName,currency}:  UpcomingSubscription) => {
+const UpcomingSubCard = ({name,price, renewalDate, iconName,currency}:  UpcomingSubscriptionItem) => {
   const daysLeft = dayjs(renewalDate)
     .startOf('day')
     .diff(dayjs().startOf('day'), 'day')
 
-     const iconSource = iconName ? getSubscriptionIcon(iconName) : icon ?? getSubscriptionIcon()
+     const iconSource = iconName ? getSubscriptionIcon(iconName) :  getSubscriptionIcon()
   return (
     <View className="mr-4 w-44 border rounded-2xl border-black/10 p-4 bg-background">
       <View className="flex-row items-center gap-3">

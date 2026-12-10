@@ -10,6 +10,7 @@ describe('SubscriptionService', () => {
     innerJoin: jest.Mock;
     where: jest.Mock;
     andWhere: jest.Mock;
+    orderBy: jest.Mock;
     getMany: jest.Mock;
   };
 
@@ -19,6 +20,7 @@ describe('SubscriptionService', () => {
       innerJoin: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
       getMany: jest.fn(),
     };
 
@@ -56,6 +58,36 @@ describe('SubscriptionService', () => {
     expect(queryBuilder.andWhere).toHaveBeenCalledWith(
       'sub.status = :status',
       { status: 'active' },
+    );
+  });
+
+  it('returns the requested user subscriptions due in the next seven days', async () => {
+    queryBuilder.getMany.mockResolvedValue([]);
+
+    await expect(service.upcomingSub('user-1')).resolves.toEqual([]);
+
+    expect(queryBuilder.innerJoin).toHaveBeenCalledWith('sub.user', 'user');
+    expect(queryBuilder.where).toHaveBeenCalledWith('user.id = :userId', {
+      userId: 'user-1',
+    });
+    expect(queryBuilder.andWhere).toHaveBeenNthCalledWith(
+      1,
+      'sub.status = :status',
+      { status: 'active' },
+    );
+    expect(queryBuilder.andWhere).toHaveBeenNthCalledWith(
+      2,
+      'sub.renewalDate >= :now',
+      { now: expect.any(Date) },
+    );
+    expect(queryBuilder.andWhere).toHaveBeenNthCalledWith(
+      3,
+      'sub.renewalDate <= :sevenDaysFromNow',
+      { sevenDaysFromNow: expect.any(Date) },
+    );
+    expect(queryBuilder.orderBy).toHaveBeenCalledWith(
+      'sub.renewalDate',
+      'ASC',
     );
   });
 });

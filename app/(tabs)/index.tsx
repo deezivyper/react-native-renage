@@ -7,6 +7,7 @@ import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/libs/utils";
 import api from "@/services/api";
+import { getUpcomingSubscriptions } from "@/services/subscriptions";
 import useAuthStore from "@/store/auth.store";
 import getErrorMessage from "@/utils/getErrorMessage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,11 +38,6 @@ export default function Index() {
     return res.data
   }
 
-  const getUpcoming = async () => {
-    const res = await api.get('subscriptions/upcoming')
-    return res.data
-  }
-
   const getMonthlySpend = async (): Promise<MonthlySpendByCurrency[]> => {
     const res = await api.get('subscriptions/monthly-spend')
     return res.data
@@ -52,9 +48,9 @@ export default function Index() {
     queryFn: getSubs
   })
 
-  const {data:upcoming, isPending:upComingPending} = useQuery({
+  const {data:upcoming} = useQuery({
     queryKey: ['upSubs'],
-    queryFn: getUpcoming
+    queryFn: getUpcomingSubscriptions
   })
 
   const {
