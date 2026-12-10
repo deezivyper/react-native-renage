@@ -1,16 +1,18 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { typeOrmAsyncConfig } from './db/data-source';
 import { validate } from './env.validation';
 import { MailModule } from './mail/mail.module';
-import { UsersModule } from './users/users.module';
 import { SubscriptionModule } from './subscription/subscription.module';
+import { UsersModule } from './users/users.module';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -57,6 +59,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SubscriptionModule
 ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard
+    }
+  ],
 })
 export class AppModule {}

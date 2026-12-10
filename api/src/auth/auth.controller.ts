@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { Public } from '../common/decorators/public.decorator';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { AuthService } from './auth.service';
 import { ChangeEmailDto } from './dto/change-email.dto';
@@ -18,6 +19,7 @@ export class AuthController {
         private authService:AuthService
     ){}
 
+    @Public()
     @UseGuards(LocalAuthGuard)
     @Post('login')
     async login(@Req() req: any){
@@ -29,11 +31,13 @@ export class AuthController {
         return this.authService.refresh(refreshToken)
     }
 
+    @Public()
     @Post('signup')
     async register(@Body() dto:CreateUserDto){
         return this.authService.register(dto)
     }
 
+    @Public()
     @Post('resend-verification')
     @HttpCode(202)
     @Throttle({default: {limit: 5, ttl:60_000}})
@@ -42,6 +46,7 @@ export class AuthController {
     }
 
 
+    @Public()
     @Post('verify-email')
     @HttpCode(200)
     @Throttle({default: {limit:5,ttl:60_000}})
@@ -50,17 +55,20 @@ export class AuthController {
     }
 
        
+
     @Post('profile/email-change')
     async requestEmailChange(@Body() dto: ChangeEmailDto, @Req() req: any) {
         return this.authService.requestEmailChange(req.user.id, dto.email);
     }
 
     
+ 
     @Post('profile/email-change/verify')
     async verifyEmailChange(@Body() dto: VerifyEmailChangeDto, @Req() req: any) {
         return this.authService.verifyEmailChange(req.user.id, dto.code);
     }
 
+    @Public()
     @Post('forgot-password')
     @Throttle({ default: { limit: 5, ttl: 60_000 } })
     async forgotPassword(@Body() dto:ForgotPasswordDTO){
@@ -68,6 +76,7 @@ export class AuthController {
     }
 
 
+    @Public()
     @Post('reset-password')
     @HttpCode(200)
     @Throttle({ default: { limit: 5, ttl: 60_000 } })
