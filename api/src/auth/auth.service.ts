@@ -345,7 +345,7 @@ export class AuthService {
         const email = dto.email.trim().toLowerCase()
         const user = await this.userService.findOneByEmail(email)
 
-        if(!user) throw new BadRequestException('Invalid or expired verification code')
+        if(!user) throw new BadRequestException('An activation email has been sent, if this account was registered')
         
             try {
                 await this.issueChallenge(user.id, VerificationPurpose.REGISTRATION)

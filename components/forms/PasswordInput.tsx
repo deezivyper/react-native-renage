@@ -19,7 +19,7 @@ const PasswordInput = ({label,error,...props}:PasswordInputProps) => {
         secureTextEntry={!showPassword}
         className={`${error ? 'border-red-400' : 'border-primary/30' } border h-14  rounded-2xl p-4 text-base font-sans-medium mt-2`} 
         />
-    <TouchableOpacity onPress={() => setShowPassword(true)}>
+    <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
         <Text className="absolute -top-10 right-4 h-14 text-sm justify-center uppercase font-sans-semibold text-muted-foreground/50">
         {showPassword?"hide":"show"}
         </Text>
