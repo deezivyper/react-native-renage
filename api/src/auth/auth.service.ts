@@ -345,7 +345,9 @@ export class AuthService {
         const email = dto.email.trim().toLowerCase()
         const user = await this.userService.findOneByEmail(email)
 
-        if(!user) throw new BadRequestException('An activation email has been sent, if this account was registered')
+        if(!user)  return {
+            message: 'If the account exists, a new code has been sent.',
+        };
         
             try {
                 await this.issueChallenge(user.id, VerificationPurpose.REGISTRATION)
